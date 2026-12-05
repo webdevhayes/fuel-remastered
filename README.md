@@ -1,38 +1,54 @@
-# FuelPHP
+# FuelPHP Remastered
 
-* Version: 1.8.2
-* [Website](https://fuelphp.com/)
-* [Release Documentation](https://fuelphp.com/docs)
-* [Release API browser](https://fuelphp.com/api)
-* [Development branch Documentation](https://fuelphp.com/dev-docs)
-* [Development branch API browser](https://fuelphp.com/dev-api)
-* [Support Forum](https://forums.fuelphp.com) for comments, discussion and community support
+A proposed modernization of FuelPHP for existing applications and supported PHP releases.
 
-## Description
+**Current status: design and compatibility assessment. No remastered runtime has been released, and this repository has not been verified on PHP 8.4, 8.5, or 8.6.**
 
-FuelPHP is a fast, lightweight PHP 5.4+ framework. In an age where frameworks are a dime a dozen, we believe that FuelPHP will stand out in the crowd. It will do this by combining all the things you love about the great frameworks out there, while getting rid of the bad.
+## What this repository contains
 
-FuelPHP is fully PHP 7.3 compatible.
+This is a fork of the FuelPHP 1.8 application starter (`fuel/fuel`). Its existing
+Composer manifest still installs the original FuelPHP core and companion packages.
+The reusable framework implementation is maintained separately upstream in
+[`fuel/core`](https://github.com/fuel/core) and related packages.
 
-## More information
+The planned remaster separates the starter from the runtime so that existing
+applications can upgrade a Composer dependency while retaining a documented
+compatibility path for their controllers, models, routes, and packages.
 
-For more detailed information, see the [development wiki](https://github.com/fuelphp/fuelphp/wiki).
+## Proposed direction
 
-## Development Team
+- Establish an installable runtime based on reviewed upstream compatibility work.
+- Target PHP 8.4 as the minimum and test 8.4, 8.5, and 8.6 explicitly.
+- Preserve useful FuelPHP extension contracts and document deliberate changes.
+- Verify database TLS, sessions, authentication, encryption migration, and deployment behavior.
+- Introduce modern services and maintained components through compatible adapters.
+- Publish prereleases and then a stable Composer package only after the documented gates pass.
 
-* Harro Verton - Project Manager, Developer ([http://wanwizard.eu/](http://wanwizard.eu/))
-* Emlyn West - Core Developer, ORM
+These are proposed goals, not current features or support guarantees.
 
-### Want to join?
+## Design and implementation documents
 
-The FuelPHP development team is always looking for new team members, who are willing to help lift the framework to the next level, and have the commitment to not only produce awesome code, but also great documentation, and support to our users.
+- [Framework design, source findings, and migration strategy](remaster-docs/design.md)
+- [First runtime milestone implementation plan](remaster-docs/runtime-foundation-plan.md)
+- [Proposed release and Composer publication policy](remaster-docs/release-policy.md)
+- [Repository map and reviewed source baselines](remaster-docs/repository-map.md)
 
-You can not apply for membership. Start by sending in pull-requests, work on outstanding feature requests or bugs, and become active in the #fuelphp IRC channel. If your skills are up to scratch, we will notice you, and will ask you to become a team member.
+Project documents live in `remaster-docs/` because the upstream starter reserves
+the root `docs/` directory for the Composer-installed `fuel/docs` package.
 
-### Alumni
+The provisional package names are `webdevhayes/fuel-remastered` for the starter and
+`webdevhayes/fuel-core-remastered` for the runtime. Neither name is represented
+here as published or reserved. No Composer installation command is provided for
+an unverified remaster release.
 
-* Márk Sági-Kazár - Developer
-* Frank de Jonge - Developer ([http://frenky.net/](http://frenky.net/))
-* Jelmer Schreuder - Developer ([http://jelmerschreuder.nl/](http://jelmerschreuder.nl/))
-* Phil Sturgeon - Developer ([http://philsturgeon.co.uk](http://philsturgeon.co.uk))
-* Dan Horrigan - Founder, Developer ([http://dhorrigan.com](http://dhorrigan.com))
+## Upstream and license
+
+FuelPHP's upstream development core continues to receive compatibility work.
+The remaster should preserve and review that work, with provenance and tests,
+alongside its own changes.
+
+The original [upstream README and contributor credits](remaster-docs/upstream-readme.md)
+are retained for historical context. Its version and PHP compatibility statements
+describe the upstream baseline, not this proposed remaster.
+
+This project retains the [MIT license](LICENSE.md) and upstream attribution.
