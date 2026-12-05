@@ -115,37 +115,13 @@ class_alias('Fuel\\Core\\Autoloader', 'Autoloader');
 
 $routerequest = function($request = null, $e = false)
 {
+	if ($e instanceof \Throwable)
+	{
+		return Request::error_response($e);
+	}
+
 	Request::reset_request(true);
-
-	$route = array_key_exists($request, Router::$routes) ? Router::$routes[$request]->translation : Config::get('routes.'.$request);
-
-	if ($route instanceof Closure)
-	{
-		$response = $route();
-
-		if( ! $response instanceof Response)
-		{
-			$response = Response::forge($response);
-		}
-	}
-	elseif ($e === false)
-	{
-		$response = Request::forge()->execute()->response();
-	}
-	elseif ($route)
-	{
-		$response = Request::forge($route, false)->execute(array($e))->response();
-	}
-	elseif ($request)
-	{
-		$response = Request::forge($request)->execute(array($e))->response();
-	}
-	else
-	{
-		throw $e;
-	}
-
-	return $response;
+	return Request::forge()->execute()->response();
 };
 
 /**
