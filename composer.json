@@ -1,18 +1,18 @@
 {
   "name": "webdevhayes/fuel-remastered",
   "type": "project",
-  "description": "Experimental FuelPHP starter for the remastered PHP 8.4 package set",
+  "description": "Experimental FuelPHP starter for the remastered PHP 8.4, 8.5 and 8.6 package set",
   "keywords": [
     "application",
     "website",
     "development",
     "framework",
     "PHP",
-    "PHP7"
+    "PHP8"
   ],
   "license": "MIT",
   "require": {
-    "php": "~8.4.0",
+    "php": "~8.4.0 || ~8.5.0 || ~8.6.0",
     "composer/installers": "^2.3",
     "fuelphp/upload": "^2.0.10",
     "webdevhayes/fuel-core-remastered": "dev-1.9/develop",

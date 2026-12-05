@@ -1,132 +1,116 @@
-# Testing FuelPHP
+# Testing the remastered starter
 
-FuelPHP uses [PHPUnit](https://github.com/sebastianbergmann/phpunit/) for it's Unit Testing needs. It must be installed for the tests to run.
+Starter acceptance checks installation, normal application bootstrap, Oil
+and HTTP dispatch. The core and companion packages have separate regression and
+feature suites. Run the checks relevant to the application and PHP version you
+will deploy; an install or welcome page cannot establish application coverage.
 
-**NOTE: No code will be accepted without tests written.**
+## Check a new starter application
 
-## Running Tests
+Use PHP 8.4, 8.5 or 8.6 and external Composer 2. From the application root:
 
-Running the unit tests is as simple as navigating to the root install folder on the command line and running the following:
+```sh
+composer validate --strict
+composer install
+php oil r install
+composer check-platform-reqs
+composer audit --locked
+php oil r robots REMASTER-CHECK
+```
 
-    $ php oil test
+On a first install without `composer.lock`, dependency resolution uses Composer
+update events and does not run this starter's `post-install-cmd` hook. Run the
+install task explicitly as shown. Repeat `composer install` after the lock file
+exists to check the normal locked-install hook. Preserve the lock file for
+future verification and deployments.
 
-That's it! You can also tell it specific groups (which we will get into in minute) to run. For example to run only the core tests:
+The install task should report the four required application directories ready
+and preserve their existing permissions. Cache, logs and temporary storage must
+be readable, writable and traversable on POSIX; read-only configuration is
+supported when readable and traversable. Missing directories use `0750` subject
+to umask. Existing modes, including `0777`, stay unchanged. Run permission checks
+as the actual deployment user; a privileged CLI process does not establish
+access for a separate PHP worker account. See the
+[installer permission guide](https://github.com/webdevhayes/fuel-core-remastered/blob/1.9/develop/docs/installer-permissions.md)
+for permission regression coverage and configuration-writing deployment steps.
 
-    $ php oil test --group=Core
+Start the local HTTP server in one terminal:
 
-As you can see we've wrapped the phpunit command with our own Oil utility which will in time become more and more useful. If you wish to get right at the phpunit tests manually you can point it to our .xml configuration file:
+```sh
+php -S 127.0.0.1:8000 -t public fuel/packages/oil/phpserver.php
+```
 
-	$ phpunit -c fuel/core/phpunit.xml --group Core
+In another terminal:
 
-This may break or change in future versions so it's suggested you stick with using Oil for your testing.
+```sh
+curl -i http://127.0.0.1:8000/
+curl -i http://127.0.0.1:8000/missing-remaster-check
+```
 
-## Writing Tests
+The first response should have HTTP 200 and the starter welcome page. The second
+should have HTTP 404 and the starter's missing-page view. Check the CLI and
+server output for PHP warnings, deprecations and exceptions. Stop the server
+after verification.
 
-### Where do they go?
+The current acceptance run passed these installation, CLI and HTTP behaviors on
+Linux with PHP 8.4.28, 8.5.13 and 8.6.0 and Composer 2.11.3. See
+[REMASTER-STATUS.md](REMASTER-STATUS.md) for the source-snapshot method and scope.
 
-All tests are to go in the **tests** folders inside their respective parent folder.  For instance:
+## Run the framework regression suite
 
-* App tests go in *fuel/app/tests*
-* Core tests go in *fuel/core/tests*
-* Package tests go in *fuel/packages/package_name/tests*
+Use a separate checkout of
+[`webdevhayes/fuel-core-remastered`](https://github.com/webdevhayes/fuel-core-remastered)
+on its current `1.9/develop` branch. From that checkout:
 
-### File / Class Naming
+```sh
+composer install
+composer test:remaster
+```
 
-The Test class names should be in the form of **Tests_Whatever**.
+This uses the core's dedicated `phpunit.remaster.xml` and PHPUnit 13.5; its
+contributor dependencies require PHP 8.4.1 or later. Installing the starter does
+not install a dependency's `require-dev` packages. The starter itself does not
+ship an application PHPUnit configuration or claim that its legacy `oil test`
+wrapper runs the current core suite.
 
-Filenames should be all lower case and be the class name minus the "Tests_" part.
+The [core testing guide](https://github.com/webdevhayes/fuel-core-remastered/blob/1.9/develop/docs/remaster-testing.md)
+lists required extensions, Node.js checks and disposable database/cache service
+configuration. Missing optional service settings can produce skips; record them
+and configure the required services before claiming that backend was verified.
 
-Some example names:
+From the same core checkout, the portable consumer verifier creates a fresh
+synthetic application, installs local companion checkouts and checks normal
+bootstrap, package paths, an application override, Oil and HTTP 200/404:
 
-    // Good
-    Tests_Arr in fuel/core/tests/arr.php
-    Tests_Image in fuel/core/tests/image.php
-    Tests_Fuel in fuel/core/tests/fuel.php
+```sh
+php tools/verify.php \
+  --forks=/path/to/companion-checkouts \
+  --composer=/path/to/composer.phar
+```
 
-    // Bad
-    Arrtests
-    Somestuff
+The companion checkout directory must contain `fuel-auth-remastered`,
+`fuel-email-remastered`, `fuel-oil-remastered`, `fuel-orm-remastered` and
+`fuel-parser-remastered` on the intended development revisions. Use
+`--php=/path/to/php` to select a child runtime explicitly. The separate
+[companion verifier](https://github.com/webdevhayes/fuel-core-remastered/blob/1.9/develop/docs/companion-acceptance.md)
+exercises ORM/Auth against a disposable database, local Email capture, real
+Parser rendering and Oil generation/migrations.
 
-### Test Grouping
+## Application tests
 
-All tests inside the **core** folder must be in the **core** group.  A classes test's should also be grouped together under the name of the class.
+Keep application tests in `fuel/app/tests` and configure an application-owned
+PHPUnit dependency, bootstrap and XML configuration for the selected version.
+Keep package tests with their package. Use the application bootstrap when the
+behavior depends on real configuration, class overrides or package loading.
+Tests should use disposable data and local capture services for side effects.
 
-Here is an example of a core class test with proper DocBlocks:
+Existing Fuel test naming conventions and legacy PHPUnit configurations may
+need migration to current PHPUnit APIs. Add regression coverage for your own
+controllers, authentication and authorization, forms/CSRF, custom models, raw
+SQL, mail transports and error pages. The framework's synthetic fixtures cannot
+establish those application-specific behaviors.
 
-    /**
-     * Arr class tests
-     *
-     * @group Core
-     * @group Arr
-     */
-    class Tests_Arr extends TestCase {
-
-    	/**
-    	 * Tests Arr::get()
-    	 *
-    	 * @test
-    	 */
-    	public function test_get()
-    	{
-    		// Test code here
-    	}
-    }
-
-All App tests should be in the **app** group.
-
-### Namespaces
-
-All **core** tests should be in the **Fuel\Core** namespace.  This is so that we are sure we are testing the core classes,
-not any extensions that may be in *app*.
-
-App tests can be in any namespace.
-
-### What class do I extend?
-
-All tests should extend the **Fuel\Core\TestCase** class.
-
-**NOTE: if you are in the Fuel\Core namespace you can leave off the Fuel\Core namespace and just extend **TestCase**.
-
-## Example
-
-    namespace Fuel\Core;
-
-    /**
-     * Arr class tests
-     *
-     * @group Core
-     * @group Arr
-     */
-    class Tests_Arr extends TestCase {
-
-    	/**
-    	 * Tests Arr::flatten_assoc()
-    	 *
-    	 * @test
-    	 */
-    	public function test_flatten_assoc()
-    	{
-    		$people = array(
-    			array(
-    				"name" => "Jack",
-    				"age" => 21
-    			),
-    			array(
-    				"name" => "Jill",
-    				"age" => 23
-    			)
-    		);
-
-    		$expected = array(
-    			"0:name" => "Jack",
-    			"0:age" => 21,
-    			"1:name" => "Jill",
-    			"1:age" => 23
-    		);
-
-    		$output = Arr::flatten_assoc($people);
-    		$this->assertEquals($expected, $output);
-    	}
-
-    }
-
+Record the PHP and extension versions, dependency lock, configured services,
+test/assertion counts, diagnostics and skips for each result. The PHP 8.6
+Memcached development-extension caveat and broader stable release gates are
+documented in [REMASTER-STATUS.md](REMASTER-STATUS.md).
