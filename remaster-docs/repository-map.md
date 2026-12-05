@@ -11,15 +11,17 @@ Checked on 5 December 2026. These are source inventory results, not release or r
 | [ORM](https://github.com/webdevhayes/fuel-orm-remastered) | `1.9/develop` | `022ab581a509681be147aa7e983bb1737271e5b4` | `fuel/orm` |
 | [Auth](https://github.com/webdevhayes/fuel-auth-remastered) | `1.9/develop` | `ae4c92b591400959cb4fc5266ae0f055c763f317` | `fuel/auth` |
 | [Oil](https://github.com/webdevhayes/fuel-oil-remastered) | `1.9/develop` | `3d877923014a3a842bf15ea761efa8781389aa20` | `fuel/oil` |
+| [Email](https://github.com/webdevhayes/fuel-email-remastered) | `1.9/develop` | `be84dc6963a07c79d9d099c2bdebd20c14954ebf` | `fuel/email` |
+| [Parser](https://github.com/webdevhayes/fuel-parser-remastered) | `1.9/develop` | `679eaf0344d538ae30043d30374ad462da08ec59` | `fuel/parser` |
 
-The four runtime/companion forks all use `composer/installers: ^2.3.0` at the inspected revisions. Their manifests still use upstream package names; the GitHub repository names alone do not establish separate Composer identities. The starter still selects the older 1.8 package set and Installers `~1.0`.
+The six runtime/companion forks all use `composer/installers: ^2.3.0` at the inspected revisions. Their manifests still use upstream package names; the GitHub repository names alone do not establish separate Composer identities. The starter still selects the older 1.8 package set and Installers `~1.0`.
+
+The Email and Parser forks were created under `webdevhayes` on 5 December 2026 from their upstream `1.9/develop` branches. Together with the owner's existing forks, these cover the initial remaster runtime package set. No release tags or published packages were created during repository setup.
 
 ## Remaining packages
 
 | Upstream source | Reviewed baseline | Decision for the first compatibility release |
 | --- | --- | --- |
-| [Email](https://github.com/fuel/email/tree/be84dc6963a07c79d9d099c2bdebd20c14954ebf) | `1.9/develop`, `be84dc6963a07c79d9d099c2bdebd20c14954ebf` | Prepare an owner fork named `fuel-email-remastered`; preserve the Email package API and install path. Owner fork creation is outstanding at this inventory date. |
-| [Parser](https://github.com/fuel/parser/tree/679eaf0344d538ae30043d30374ad462da08ec59) | `1.9/develop`, `679eaf0344d538ae30043d30374ad462da08ec59` | Prepare an owner fork named `fuel-parser-remastered`; explicitly select/test supported template engines. Owner fork creation is outstanding at this inventory date. |
 | [Upload](https://github.com/fuelphp/upload/tree/b8da14928c03dc36e85e292ceb33f703be2bb45f) | Stable `2.0.10`, `b8da14928c03dc36e85e292ceb33f703be2bb45f` | Test the upstream release as an upgrade from the starter's `2.0.6`. No fork needed until a concrete change requires one. |
 | [Documentation](https://github.com/fuel/docs/tree/8e6f0c5bc2dba1e476042c30962c6c6442c68cfa) | `1.9/develop`, `8e6f0c5bc2dba1e476042c30962c6c6442c68cfa` | Keep as upstream reference; remove the optional Composer-installed docs dependency during the starter migration. No separate release-blocking fork. |
 

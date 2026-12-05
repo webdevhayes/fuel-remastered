@@ -43,7 +43,7 @@ The owner selected the second approach: preserve existing applications and add m
 
 ### Initial shape
 
-Keep this repository as the starter project and remaster coordination point. The existing `webdevhayes/fuel-core-remastered` fork supplies the runtime source, and the owner has also provided ORM, Auth, and Oil forks. Email and Parser are the remaining companion fork requirements. Keeping package histories separate avoids introducing a monorepo split/publishing system before the first working release. The [repository map](repository-map.md) records the reviewed baselines and remaining setup.
+Keep this repository as the starter project and remaster coordination point. The existing `webdevhayes/fuel-core-remastered` fork supplies the runtime source, and the owner has also provided ORM, Auth, and Oil forks. Email and Parser remaster forks have now been created under the same owner. Keeping package histories separate avoids introducing a monorepo split/publishing system before the first working release. The [repository map](repository-map.md) records the reviewed baselines and completed setup.
 
 Provisional package names:
 
@@ -193,7 +193,7 @@ Use prereleases to gather feedback after a runnable baseline exists. A `1.0.0` t
 
 The [first implementation plan](runtime-foundation-plan.md) covers milestone 1 only. It creates a separately installable core, establishes meaningful tests, and proves the legacy loading/request/CLI boundary. Database, security behavior, and application migration have separate acceptance scopes rather than being hidden inside one enormous dependency-update pull request.
 
-Final package branding, the remaining companion forks, and a test host with PHP/Composer are prerequisites for publishing. The recommendation can be implemented on isolated branches without altering a production application. Stable tags, Packagist publication, and deployment are later actions after reviewable test evidence exists.
+Final package branding, updated package metadata, and a test host with PHP/Composer are prerequisites for publishing. The required runtime repositories are now available. The recommendation can be implemented on isolated branches without altering a production application. Stable tags, Packagist publication, and deployment are later actions after reviewable test evidence exists.
 
 ## Audit limits
 
