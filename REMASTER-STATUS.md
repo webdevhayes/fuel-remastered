@@ -12,4 +12,5 @@ Development packages may be indexed on Packagist for evaluation; stable tags mus
 
 The Windows verification entry point requires PowerShell 7 (pwsh), PHP CLI 8.4, Composer 2, and network access to Composer's package sources.
 
-Until the renamed package manifests reach the default branches, the starter uses explicit package metadata pinned to the tested immutable Git commit hashes. This avoids Composer normalizing every VCS branch back to the old default-branch package name. Replace this bootstrap metadata with Packagist requirements after indexing.
+The starter and six runtime packages are now indexed on Packagist. Install the starter with composer create-project webdevhayes/fuel-remastered my-new-app dev-1.8/master. Its runtime dependencies use dev-1.9/develop through normal Packagist metadata; no local forks or custom repositories are needed. Run php oil r install inside the new application if Composer has not already run it. Keep the generated lockfile to reproduce selected revisions.
+
