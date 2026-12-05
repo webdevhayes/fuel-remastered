@@ -16,6 +16,8 @@ desktop.ini
 
 # the composer package lock file and install directory
 /composer.lock
+/composer.local.json
+/composer.local.lock
 /fuel/vendor
 
 # any of the fuel packages installed by default
