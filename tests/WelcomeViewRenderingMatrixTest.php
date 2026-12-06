@@ -38,7 +38,7 @@ final class WelcomeViewRenderingMatrixTest extends TestCase
         // The real view receives values already escaped by Fuel's output filter.
         // Isolate the asset helper to avoid loading a second framework bootstrap.
         $file = dirname(__DIR__).'/fuel/app/views/welcome/'.$view.'.php';
-        $script = 'class Asset { public static function css(...$args) { return ""; } }'
+        $script = 'class Fuel { const VERSION = "fixture"; } class Asset { public static function css(...$args) { return ""; } }'
             .'extract('.var_export($data,true).'); require '.var_export($file,true).';';
         $process = proc_open([PHP_BINARY,'-r',$script], [1=>['pipe','w'],2=>['pipe','w']], $pipes);
         self::assertIsResource($process);
