@@ -2,12 +2,12 @@ name: Fuel unit coverage
 on:
   workflow_dispatch:
   push:
-    branches: ['1.8/master', 'codex/coverage-controller-contract-round4']
+    branches: ['1.8/master', 'codex/coverage-bootstrap-round5']
 permissions:
   contents: read
 jobs:
   coverage:
-    if: github.actor == 'webdevhayes' && (github.ref == 'refs/heads/1.8/master' || github.ref == 'refs/heads/codex/coverage-controller-contract-round4')
+    if: github.actor == 'webdevhayes' && (github.ref == 'refs/heads/1.8/master' || github.ref == 'refs/heads/codex/coverage-bootstrap-round5')
     runs-on: [self-hosted, linux, ARM64, fuel-ci]
     timeout-minutes: 30
     steps:
