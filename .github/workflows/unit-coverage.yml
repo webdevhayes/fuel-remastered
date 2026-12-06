@@ -2,12 +2,12 @@ name: Fuel unit coverage
 on:
   workflow_dispatch:
   push:
-    branches: ['1.8/master', 'codex/coverage-controller-contract-round4']
+    branches: ['1.8/master', 'codex/coverage-*']
 permissions:
   contents: read
 jobs:
   coverage:
-    if: github.actor == 'webdevhayes' && (github.ref == 'refs/heads/1.8/master' || github.ref == 'refs/heads/codex/coverage-controller-contract-round4')
+    if: github.actor == 'webdevhayes' && (github.ref == 'refs/heads/1.8/master' || startsWith(github.ref, 'refs/heads/codex/coverage-'))
     runs-on: [self-hosted, linux, ARM64, fuel-ci]
     timeout-minutes: 30
     steps:
@@ -21,7 +21,9 @@ jobs:
           php -r 'exit(extension_loaded("xdebug") ? 0 : 1);'
       - name: Prepare test tooling
         run: |
-          git clone --depth 1 --branch 1.9/develop https://github.com/webdevhayes/fuel-core-remastered.git "$RUNNER_TEMP/fuel-core-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          dependency_ref=1.9/develop
+          if [[ "$GITHUB_REF_NAME" == codex/coverage-* ]]; then dependency_ref="$GITHUB_REF_NAME"; fi
+          git clone --depth 1 --branch "$dependency_ref" https://github.com/webdevhayes/fuel-core-remastered.git "$RUNNER_TEMP/fuel-core-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           composer install --working-dir="$RUNNER_TEMP/fuel-core-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --no-interaction --prefer-dist
           echo "FUEL_CORE_CHECKOUT=$RUNNER_TEMP/fuel-core-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_ENV"
       - name: Run tests and coverage
@@ -30,10 +32,10 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p coverage
-          php "$FUEL_CORE_CHECKOUT/vendor/bin/phpunit" -c phpunit.remaster.xml --display-skipped --coverage-text --coverage-clover coverage/clover.xml --log-junit coverage/junit.xml | tee coverage/summary.txt
-      - name: Enforce baseline line coverage
+          php -d pcov.enabled=0 "$FUEL_CORE_CHECKOUT/vendor/bin/phpunit" -c phpunit.remaster.xml --display-skipped --fail-on-skipped --fail-on-warning --fail-on-risky --fail-on-deprecation --fail-on-phpunit-deprecation --coverage-text --coverage-clover coverage/clover.xml --log-junit coverage/junit.xml | tee coverage/summary.txt
+      - name: Enforce exact full line coverage
         run: |
-          php -r '$x = simplexml_load_file("coverage/clover.xml"); $m = $x->project->metrics; $total = (int)$m["statements"]; if (!$total) exit(1); $actual = 100 * (int)$m["coveredstatements"] / $total; printf("Line coverage: %.2f%%\n", $actual); exit(round($actual * 100) < 10000 ? 1 : 0);'
+          php scripts/check-coverage.php coverage/clover.xml
       - name: Publish summary
         if: always()
         run: |
