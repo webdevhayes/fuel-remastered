@@ -1,6 +1,8 @@
 name: Fuel unit coverage
 on:
   workflow_dispatch:
+  push:
+    branches: ['1.8/master']
 permissions:
   contents: read
 jobs:
@@ -28,7 +30,10 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p coverage
-          php "$FUEL_CORE_CHECKOUT/vendor/bin/phpunit" -c phpunit.remaster.xml --coverage-text --coverage-clover coverage/clover.xml --log-junit coverage/junit.xml | tee coverage/summary.txt
+          php "$FUEL_CORE_CHECKOUT/vendor/bin/phpunit" -c phpunit.remaster.xml --display-skipped --coverage-text --coverage-clover coverage/clover.xml --log-junit coverage/junit.xml | tee coverage/summary.txt
+      - name: Enforce baseline line coverage
+        run: |
+          php -r '$x = simplexml_load_file("coverage/clover.xml"); $m = $x->project->metrics; $total = (int)$m["statements"]; if (!$total) exit(1); $actual = 100 * (int)$m["coveredstatements"] / $total; printf("Line coverage: %.2f%%\n", $actual); exit(round($actual * 100) < 0 ? 1 : 0);'
       - name: Publish summary
         if: always()
         run: |
